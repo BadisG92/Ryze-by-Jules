@@ -110,6 +110,29 @@ L'application utilise CoreMotion pour accéder aux données de l'accéléromètr
 1. **Descente en sujud** : Accélération négative importante sur l'axe vertical
 2. **Remontée du sujud** : Accélération positive importante sur l'axe vertical
 
+#### 📱 Détection indépendante de l'orientation (Innovation clé !)
+
+**L'application fonctionne quelle que soit l'orientation du téléphone dans votre poche !**
+
+Contrairement aux applications simples qui détectent uniquement l'axe Y ou Z du téléphone, cette application utilise une technique avancée :
+
+1. **Utilisation du vecteur de gravité** : CoreMotion fournit le vecteur de gravité qui pointe toujours vers le centre de la Terre, peu importe l'orientation du téléphone
+
+2. **Projection vectorielle** : L'application projette l'accélération de l'utilisateur sur l'axe vertical défini par la gravité (produit scalaire)
+   ```swift
+   verticalAcceleration = -(acceleration · gravityNormalized)
+   ```
+
+3. **Résultat** : Que votre téléphone soit :
+   - À plat dans votre poche avant
+   - Vertical dans votre poche arrière
+   - Incliné dans votre poche latérale
+   - Dans n'importe quelle orientation
+
+   **La détection fonctionnera toujours !** 🎯
+
+Cette technique garantit que seul le mouvement vertical réel (descente/montée de votre corps) est détecté, indépendamment de l'orientation du téléphone.
+
 ### Comptage des rakats
 
 - Chaque prière contient plusieurs rakats
@@ -168,9 +191,9 @@ private let minPositionDuration: TimeInterval = 0.5  // Durée minimale d'une po
 
 ## 📝 Notes importantes
 
-- **Position de l'iPhone** : Pour une détection optimale, gardez l'iPhone dans votre poche ou près de vous pendant la prière
-- **Calibration** : Les premiers essais peuvent nécessiter des ajustements des seuils selon votre style de prière
-- **Batterie** : L'utilisation continue des capteurs peut consommer de la batterie
+- **Position de l'iPhone** : Vous pouvez placer l'iPhone **dans n'importe quelle poche** (avant, arrière, latérale) et dans **n'importe quelle orientation** - la détection s'adapte automatiquement ! Assurez-vous simplement que le téléphone bouge avec votre corps pendant la prière.
+- **Calibration** : Les premiers essais peuvent nécessiter des ajustements des seuils selon votre style de prière et votre vitesse de mouvement
+- **Batterie** : L'utilisation continue des capteurs peut consommer de la batterie, mais la consommation reste raisonnable pour la durée d'une prière
 
 ## 📄 Licence
 

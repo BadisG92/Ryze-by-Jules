@@ -37,7 +37,7 @@ class RakatCounter: ObservableObject {
     var onSujudCompleted: ((Int) -> Void)?
     var onRakatCompleted: ((Int) -> Void)?
 
-    func processMotion(acceleration: CMAcceleration) {
+    func processMotion(acceleration: CMAcceleration, gravity: CMAcceleration) {
         let magnitude = sqrt(
             acceleration.x * acceleration.x +
             acceleration.y * acceleration.y +
@@ -55,11 +55,36 @@ class RakatCounter: ObservableObject {
             lastSignificantMotion = Date()
         }
 
-        // Détection du mouvement vertical (axe Z principalement)
-        // Quand on descend en sujud, l'accélération Z est négative
-        // Quand on remonte, l'accélération Z est positive
+        // ========================================
+        // DÉTECTION INDÉPENDANTE DE L'ORIENTATION
+        // ========================================
+        // Le vecteur de gravité pointe toujours vers le bas (vers le centre de la Terre)
+        // On projette l'accélération de l'utilisateur sur cet axe vertical
+        // pour obtenir le mouvement vertical réel, quelle que soit l'orientation du téléphone
 
-        let verticalAcceleration = acceleration.y // Sur iPhone, Y est généralement l'axe vertical
+        // Normaliser le vecteur de gravité
+        let gravityMagnitude = sqrt(
+            gravity.x * gravity.x +
+            gravity.y * gravity.y +
+            gravity.z * gravity.z
+        )
+
+        guard gravityMagnitude > 0.1 else { return } // Sécurité contre division par zéro
+
+        let gravityNormalized = (
+            x: gravity.x / gravityMagnitude,
+            y: gravity.y / gravityMagnitude,
+            z: gravity.z / gravityMagnitude
+        )
+
+        // Projection de l'accélération sur l'axe vertical (produit scalaire)
+        // Si négatif : mouvement vers le bas (descente en sujud)
+        // Si positif : mouvement vers le haut (remontée du sujud)
+        let verticalAcceleration = -(
+            acceleration.x * gravityNormalized.x +
+            acceleration.y * gravityNormalized.y +
+            acceleration.z * gravityNormalized.z
+        )
 
         if verticalAcceleration < prostrationThreshold {
             // Mouvement vers le bas détecté - potentiellement un sujud

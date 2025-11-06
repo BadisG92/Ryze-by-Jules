@@ -14,9 +14,10 @@ class MotionManager: ObservableObject {
 
     @Published var isMonitoring = false
     @Published var currentAcceleration: (x: Double, y: Double, z: Double) = (0, 0, 0)
+    @Published var currentGravity: (x: Double, y: Double, z: Double) = (0, -1, 0)
 
-    // Callback pour les changements de mouvement
-    var onMotionUpdate: ((CMAcceleration) -> Void)?
+    // Callback pour les changements de mouvement (fournit accélération ET gravité)
+    var onMotionUpdate: ((CMAcceleration, CMAcceleration) -> Void)?
 
     init() {
         queue.maxConcurrentOperationCount = 1
@@ -34,6 +35,7 @@ class MotionManager: ObservableObject {
             guard let self = self, let motion = motion else { return }
 
             let acceleration = motion.userAcceleration
+            let gravity = motion.gravity
 
             DispatchQueue.main.async {
                 self.currentAcceleration = (
@@ -41,7 +43,12 @@ class MotionManager: ObservableObject {
                     y: acceleration.y,
                     z: acceleration.z
                 )
-                self.onMotionUpdate?(acceleration)
+                self.currentGravity = (
+                    x: gravity.x,
+                    y: gravity.y,
+                    z: gravity.z
+                )
+                self.onMotionUpdate?(acceleration, gravity)
             }
         }
 

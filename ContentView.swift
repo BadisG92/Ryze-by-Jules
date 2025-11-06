@@ -185,8 +185,8 @@ struct ContentView: View {
 
     private func setupCallbacks() {
         // Configurer le callback pour les mises à jour de mouvement
-        motionManager.onMotionUpdate = { acceleration in
-            rakatCounter.processMotion(acceleration: acceleration)
+        motionManager.onMotionUpdate = { acceleration, gravity in
+            rakatCounter.processMotion(acceleration: acceleration, gravity: gravity)
         }
 
         // Configurer le callback pour les sujuds complétés
